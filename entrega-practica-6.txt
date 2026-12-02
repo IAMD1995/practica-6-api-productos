@@ -1,5 +1,5 @@
-NOMBRE: [Tu nombre completo]
-MATRÍCULA: [Tu matrícula]
+NOMBRE: Ivan A. Minllete Diroche
+MATRÍCULA: 20242686
 PRÁCTICA: 6 — API REST de productos
 
 --- app.js ---
