@@ -136,5 +136,5 @@ app.listen(3000, () => {
     console.log('Servidor corriendo en http://localhost:3000')
 })
 
-LINK REPOSITORIO GITHUB: [URL]
+LINK REPOSITORIO GITHUB: https://github.com/IAMD1995/practica-6-api-productos
 LINK VIDEO YOUTUBE: [URL]
