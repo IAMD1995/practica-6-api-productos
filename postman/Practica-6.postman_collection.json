@@ -1,0 +1,299 @@
+{
+  "info": {
+    "_postman_id": "b1e2c3d4-0000-4000-8000-practica60001",
+    "name": "Práctica 6 - API REST de productos",
+    "description": "Colección de pruebas del CRUD de productos (Node.js + Express). Ejecuta las peticiones en orden: la número 1 guarda el id del producto creado y las siguientes lo usan.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000"
+    },
+    {
+      "key": "nuevoId",
+      "value": "4"
+    }
+  ],
+  "item": [
+    {
+      "name": "1. POST - Crear producto (201)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Código 201 Created', function () {",
+              "    pm.response.to.have.status(201);",
+              "});",
+              "",
+              "const producto = pm.response.json();",
+              "",
+              "pm.test('Devuelve id, nombre, descripcion y precio', function () {",
+              "    pm.expect(producto).to.have.property('id');",
+              "    pm.expect(producto).to.have.property('nombre');",
+              "    pm.expect(producto).to.have.property('descripcion');",
+              "    pm.expect(producto).to.have.property('precio');",
+              "});",
+              "",
+              "pm.test('El precio es un número', function () {",
+              "    pm.expect(producto.precio).to.be.a('number');",
+              "});",
+              "",
+              "// Se guarda el id para usarlo en el PUT y en el DELETE",
+              "pm.collectionVariables.set('nuevoId', producto.id);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nombre\": \"Audifonos Bluetooth\",\n  \"descripcion\": \"Audifonos inalambricos con microfono\",\n  \"precio\": 2200\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/productos",
+          "host": ["{{baseUrl}}"],
+          "path": ["productos"]
+        }
+      }
+    },
+    {
+      "name": "2. POST - Crear producto sin precio (400)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Código 400 Bad Request', function () {",
+              "    pm.response.to.have.status(400);",
+              "});",
+              "",
+              "pm.test('Responde un mensaje de error en JSON', function () {",
+              "    const body = pm.response.json();",
+              "    pm.expect(body).to.have.property('mensaje');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nombre\": \"Parlante Bluetooth\",\n  \"descripcion\": \"Parlante portatil con bateria\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/productos",
+          "host": ["{{baseUrl}}"],
+          "path": ["productos"]
+        }
+      }
+    },
+    {
+      "name": "3. PUT - Actualizar producto existente (200)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Código 200 OK', function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "const producto = pm.response.json();",
+              "",
+              "pm.test('Conserva el id y trae los datos nuevos', function () {",
+              "    pm.expect(producto.id).to.eql(Number(pm.collectionVariables.get('nuevoId')));",
+              "    pm.expect(producto.nombre).to.eql('Audifonos Bluetooth Pro');",
+              "    pm.expect(producto.precio).to.eql(2500);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nombre\": \"Audifonos Bluetooth Pro\",\n  \"descripcion\": \"Audifonos inalambricos con microfono y estuche\",\n  \"precio\": 2500\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/productos/{{nuevoId}}",
+          "host": ["{{baseUrl}}"],
+          "path": ["productos", "{{nuevoId}}"]
+        }
+      }
+    },
+    {
+      "name": "4. PUT - Actualizar producto inexistente (404)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Código 404 Not Found', function () {",
+              "    pm.response.to.have.status(404);",
+              "});",
+              "",
+              "pm.test('Responde el mensaje Producto no encontrado', function () {",
+              "    pm.expect(pm.response.json().mensaje).to.eql('Producto no encontrado');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nombre\": \"Producto fantasma\",\n  \"descripcion\": \"No existe en el arreglo\",\n  \"precio\": 100\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/productos/999",
+          "host": ["{{baseUrl}}"],
+          "path": ["productos", "999"]
+        }
+      }
+    },
+    {
+      "name": "5. DELETE - Eliminar producto existente (200)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Código 200 OK', function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "const body = pm.response.json();",
+              "",
+              "pm.test('Confirma la eliminación y devuelve el producto', function () {",
+              "    pm.expect(body.mensaje).to.eql('Producto eliminado');",
+              "    pm.expect(body.producto).to.have.property('id');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/productos/{{nuevoId}}",
+          "host": ["{{baseUrl}}"],
+          "path": ["productos", "{{nuevoId}}"]
+        }
+      }
+    },
+    {
+      "name": "6. DELETE - Eliminar producto inexistente (404)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Código 404 Not Found', function () {",
+              "    pm.response.to.have.status(404);",
+              "});",
+              "",
+              "pm.test('Responde el mensaje Producto no encontrado', function () {",
+              "    pm.expect(pm.response.json().mensaje).to.eql('Producto no encontrado');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/productos/999",
+          "host": ["{{baseUrl}}"],
+          "path": ["productos", "999"]
+        }
+      }
+    },
+    {
+      "name": "7. GET - Listar productos al final (200)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Código 200 OK', function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test('Devuelve una lista de productos', function () {",
+              "    pm.expect(pm.response.json()).to.be.an('array');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/productos",
+          "host": ["{{baseUrl}}"],
+          "path": ["productos"]
+        }
+      }
+    }
+  ]
+}
